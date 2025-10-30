@@ -1,16 +1,18 @@
 import http from 'node:http'
+import { routes } from './routes.js'
+import { json } from './middlewares/json.js'
+import { extractQueryParams } from './utils/extract-query-params.js'
 
-const users = []
 const server = http.createServer(async (req, res) => {
     const { method, url } = req
-    const buffers = []
-    for await (const chunk of req) { buffers.push(chunk) }
-    try { req.body = JSON.parse(Buffer.concat(buffers).toString()) } catch { req.body = null }
-    if (method == 'GET' && url == '/users') { return res.setHeader('Content-type', 'application/json').end(JSON.stringify(users)) }
-    if (method == 'POST' && url == '/users') {
-        const { name, email } = req.body
-        users.push({ id: 1, name, email })
-        return res.writeHead(201).end('Criação de usário')
+    await json(req, res)
+    const route = routes.find(route => { return route.method === method && route.path.test(url) })
+    if (route) {
+        const routeParams = req.url.match(route.path)
+        const { query, ...params } = routeParams.groups
+        req.params = params
+        req.query = query ? extractQueryParams(query) : {}
+        return route.handler(req, res)
     }
     return res.writeHead(404).end()
 })

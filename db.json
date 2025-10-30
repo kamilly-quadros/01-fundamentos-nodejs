@@ -1,0 +1,14 @@
+{
+    "users": [
+        {
+            "id": "3c97970e-1a31-4094-bede-901e0f50822b",
+            "name": "Diego Fernandes",
+            "email": "diego@rocketseat.com.br"
+        },
+        {
+            "id": "4d3b1aec-cc4e-43d1-b539-fe86cf0f8d78",
+            "name": "Diego Schell",
+            "email": "diego@rocketseat.com.br"
+        }
+    ]
+}
